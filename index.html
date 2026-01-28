@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Site de révision - PWA">
+    <meta name="theme-color" content="#007bff">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23007bff' width='192' height='192'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='100' fill='white' font-weight='bold'>📚</text></svg>">
+    <title>Site de Révision</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            text-align: center;
+            animation: slideIn 0.6s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .content {
+            text-align: left;
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .content p {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover { background: #5568d3; transform: translateY(-2px); }
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #dee2e6; }
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Site de Révision</h1>
+        <p class="subtitle">Une Progressive Web App pour apprendre</p>
+        
+        <div class="content">
+            <p><strong>✨ Cette application :</strong></p>
+            <p>✅ Fonctionne hors ligne grâce au Service Worker</p>
+            <p>✅ Peut être installée comme une app mobile</p>
+            <p>✅ Se synchronise automatiquement</p>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-primary" onclick="installApp()">📥 Installer l'app</button>
+            <button class="btn-secondary" onclick="location.reload()">🔄 Rafraîchir</button>
+        </div>
+
+        <div class="status" id="status">
+            <strong>État :</strong> <span id="statusText">Connexion établie</span>
+        </div>
+    </div>
+
+    <script>
+        // Enregistrer le Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(reg => {
+                console.log('✅ Service Worker enregistré', reg);
+                updateStatus('Service Worker actif - Mode hors ligne disponible');
+            }).catch(err => {
+                console.error('❌ Erreur SW:', err);
+                updateStatus('Service Worker non disponible');
+            });
+        }
+
+        // Installer l'app
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.querySelector('.btn-primary').style.display = 'block';
+        });
+
+        async function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`Utilisateur a choisi: ${outcome}`);
+                deferredPrompt = null;
+            }
+        }
+
+        // Mettre à jour le statut
+        function updateStatus(msg) {
+            document.getElementById('statusText').textContent = msg;
+        }
+
+        // Détecter la connexion
+        window.addEventListener('online', () => updateStatus('✅ Connecté'));
+        window.addEventListener('offline', () => updateStatus('📴 Mode hors ligne'));
+    </script>
+</body>
+</html>
